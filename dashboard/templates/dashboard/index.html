@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard - Lubeswala{% endblock %}
+
+{% block content %}
+<!-- Include Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<div class="bg-navy-900 py-8 border-b-4 border-amber-500 industrial-bg">
+    <div class="container mx-auto px-4 flex justify-between items-center">
+        <div>
+            <h1 class="text-3xl font-heading font-black text-white mb-2 uppercase">Business Dashboard</h1>
+            <p class="text-steel-200">Catalog Health & AI Controls</p>
+        </div>
+        <div class="flex space-x-4">
+            <div class="bg-navy-800 p-4 rounded shadow border border-steel-500 text-center">
+                <div class="text-xl font-black text-amber-500">{{ total_products }}</div>
+                <div class="text-xs text-steel-200 uppercase font-bold">Total SKUs</div>
+            </div>
+            <div class="bg-navy-800 p-4 rounded shadow border border-steel-500 text-center">
+                <div class="text-xl font-black text-amber-500">₹{{ avg_price|floatformat:2 }}</div>
+                <div class="text-xs text-steel-200 uppercase font-bold">Avg Price</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container mx-auto px-4 py-12">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
+        <!-- Chart placeholder -->
+        <div class="bg-white p-6 rounded shadow border border-steel-200">
+            <h3 class="font-heading font-bold text-navy-900 mb-4 uppercase border-b pb-2">Price Trends Distribution</h3>
+            <canvas id="trendsChart" height="200"></canvas>
+        </div>
+    </div>
+
+    <!-- Product Table -->
+    <div class="bg-white rounded shadow border border-steel-200 overflow-hidden">
+        <div class="p-6 border-b border-steel-200 bg-gray-50 flex justify-between items-center">
+            <h3 class="font-heading font-bold text-navy-900 uppercase">Product Catalog & AI Actions</h3>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-navy-900 text-white text-xs uppercase">
+                        <th class="p-4">SKU / Brand</th>
+                        <th class="p-4">Title</th>
+                        <th class="p-4">Price Trend</th>
+                        <th class="p-4">AI Status</th>
+                        <th class="p-4 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="text-sm divide-y divide-steel-200">
+                    {% for item in stats %}
+                    <tr class="hover:bg-gray-50">
+                        <td class="p-4">
+                            <span class="font-bold block">{{ item.product.sku }}</span>
+                            <span class="text-xs text-steel-500 uppercase">{{ item.product.brand }}</span>
+                        </td>
+                        <td class="p-4 font-bold text-navy-900">{{ item.product.title }}</td>
+                        <td class="p-4">
+                            {% if item.trend == 'up' %}
+                                <span class="text-red-500 font-bold">▲ {{ item.max_price }}</span>
+                            {% elif item.trend == 'down' %}
+                                <span class="text-green-500 font-bold">▼ {{ item.min_price }}</span>
+                            {% else %}
+                                <span class="text-steel-500 font-bold">Flat</span>
+                            {% endif %}
+                        </td>
+                        <td class="p-4" id="status-{{ item.product.id }}">
+                            {% if item.product.seo_title %}
+                                <span class="bg-green-100 text-green-800 px-2 py-1 rounded text-xs font-bold uppercase border border-green-200">AI Optimized</span>
+                            {% else %}
+                                <span class="bg-amber-100 text-amber-800 px-2 py-1 rounded text-xs font-bold uppercase border border-amber-200">Pending</span>
+                            {% endif %}
+                        </td>
+                        <td class="p-4 text-right">
+                            <button 
+                                hx-post="/dashboard/generate-ai/{{ item.product.id }}/" 
+                                hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
+                                hx-swap="none"
+                                onclick="document.getElementById('status-{{ item.product.id }}').innerHTML = '<span class=\'text-amber-500 font-bold animate-pulse\'>Processing...</span>';"
+                                class="bg-navy-800 hover:bg-navy-900 text-white px-3 py-1 text-xs font-bold rounded transition-colors uppercase">
+                                Gen AI
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Simple Chart.js initialization
+    const ctx = document.getElementById('trendsChart').getContext('2d');
+    
+    // Count trends
+    let upCount = 0; let downCount = 0; let flatCount = 0;
+    {% for item in stats %}
+        {% if item.trend == 'up' %}upCount++;
+        {% elif item.trend == 'down' %}downCount++;
+        {% else %}flatCount++;{% endif %}
+    {% endfor %}
+    
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Price Increased', 'Price Decreased', 'Stable'],
+            datasets: [{
+                data: [upCount, downCount, flatCount],
+                backgroundColor: ['#ef4444', '#22c55e', '#64748b'],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'right' }
+            }
+        }
+    });
+</script>
+{% endblock %}

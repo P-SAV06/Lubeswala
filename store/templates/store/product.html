@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ product.seo_title|default:product.title }} - Lubeswala{% endblock %}
+
+{% block content %}
+<!-- Product Hero -->
+<div class="bg-white border-b border-steel-200">
+    <div class="container mx-auto px-4 py-12 flex flex-col md:flex-row gap-12">
+        <!-- Image Placeholder -->
+        <div class="w-full md:w-1/2">
+            {% if product.image %}
+            <img src="{{ product.image.url }}" class="w-full h-auto object-cover rounded-lg shadow-md border border-steel-200">
+            {% else %}
+            <div class="bg-steel-200 rounded-lg h-96 flex flex-col items-center justify-center border border-steel-200 shadow-inner">
+                <svg class="w-24 h-24 text-steel-500 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
+                <span class="text-navy-900 font-black opacity-30 text-4xl uppercase">{{ product.brand }}</span>
+            </div>
+            {% endif %}
+        </div>
+        
+        <!-- Product Details -->
+        <div class="w-full md:w-1/2 flex flex-col justify-center">
+            <div class="text-sm font-bold text-amber-600 uppercase mb-2 tracking-wide">{{ product.category.name }}</div>
+            <h1 class="text-4xl font-heading font-black text-navy-900 mb-4 leading-tight">{{ product.title }}</h1>
+            
+            <div class="flex items-center space-x-4 mb-6">
+                <span class="text-3xl font-black text-navy-900">₹{{ product.base_price }}</span>
+                <span class="bg-steel-200 text-navy-900 px-3 py-1 rounded text-sm font-bold border border-steel-500">Pack: {{ product.pack_size }}</span>
+            </div>
+            
+            <div class="prose prose-sm text-steel-500 mb-8 max-w-none">
+                <p>{{ product.description }}</p>
+            </div>
+            
+            <div class="mb-6 grid grid-cols-2 gap-4 text-sm border-t border-b border-steel-200 py-4">
+                {% if product.oem_approvals %}
+                <div><span class="font-bold text-navy-900">OEM Approvals:</span> <br> {{ product.oem_approvals }}</div>
+                {% endif %}
+                {% if product.drain_interval %}
+                <div><span class="font-bold text-navy-900">Drain Interval:</span> <br> {{ product.drain_interval }}</div>
+                {% endif %}
+            </div>
+            
+            <div class="flex space-x-4 pt-4">
+                <form method="POST" action="{% url 'add_to_cart' product.sku %}" class="flex-grow">
+                    {% csrf_token %}
+                    <button type="submit" class="w-full bg-navy-800 hover:bg-navy-900 text-white px-8 py-3 font-bold rounded shadow uppercase transition-colors">Add to Cart</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Specs and Guides Section -->
+<div class="bg-white py-12 border-b border-steel-200">
+    <div class="container mx-auto px-4 grid grid-cols-1 md:grid-cols-2 gap-12">
+        {% if product.specs %}
+        <div>
+            <h3 class="text-2xl font-heading font-black text-navy-900 mb-4 uppercase">Specifications</h3>
+            <ul class="divide-y divide-steel-200 border-t border-steel-200">
+                {% for key, value in product.specs.items %}
+                <li class="py-3 flex justify-between text-sm">
+                    <span class="font-bold text-navy-900">{{ key }}</span>
+                    <span class="text-steel-500">{{ value }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+        
+        <div>
+            <h3 class="text-2xl font-heading font-black text-navy-900 mb-4 uppercase">Application Guide</h3>
+            <div class="bg-gray-50 p-6 rounded-lg border border-steel-200 text-sm text-steel-500">
+                {% if product.application_guide %}
+                    {{ product.application_guide }}
+                {% else %}
+                    Please refer to your vehicle or machinery owner's manual for proper viscosity grade and specifications.
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Reviews Section -->
+{% if reviews %}
+<div class="bg-white py-12">
+    <div class="container mx-auto px-4">
+        <h3 class="text-2xl font-heading font-black text-navy-900 mb-6 uppercase border-b-2 border-amber-500 pb-2 inline-block">Customer Reviews</h3>
+        <div class="space-y-6 max-w-4xl mt-4">
+            {% for review in reviews %}
+            <div class="bg-gray-50 p-6 rounded-lg border border-steel-200 shadow-sm">
+                <div class="flex items-center mb-2">
+                    <div class="flex text-amber-500 mr-4">
+                        {% for i in "12345"|make_list %}
+                            {% if forloop.counter <= review.rating %}
+                                <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                            {% else %}
+                                <svg class="w-5 h-5 text-gray-300 fill-current" viewBox="0 0 24 24"><path d="M22 9.24l-7.19-.62L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27 18.18 21l-1.63-7.03L22 9.24zM12 15.4l-3.76 2.27 1-4.28-3.32-2.88 4.38-.38L12 6.1l1.71 4.04 4.38.38-3.32 2.88 1 4.28L12 15.4z"/></svg>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                    <span class="text-sm font-bold text-navy-900">{{ review.user.username|default:"Verified Buyer" }}</span>
+                    <span class="text-xs text-steel-500 ml-4">{{ review.created_at|date:"M d, Y" }}</span>
+                </div>
+                <p class="text-steel-500 text-sm">{{ review.comment }}</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Recommendations Engine -->
+{% if similar_products %}
+<div class="bg-gray-50 py-16 industrial-bg border-t border-navy-900">
+    <div class="container mx-auto px-4">
+        <h2 class="text-2xl font-heading font-black text-white mb-8 uppercase text-center"><span class="text-amber-500">AI Engine:</span> Recommended Alternatives</h2>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+            {% for sim in similar_products %}
+            <div class="bg-white border border-steel-200 rounded shadow hover:shadow-lg transition-shadow overflow-hidden flex flex-col">
+                <div class="bg-steel-200 h-32 flex items-center justify-center p-4">
+                    {% if sim.image %}
+                    <img src="{{ sim.image.url }}" class="h-full w-full object-cover opacity-80 mix-blend-multiply">
+                    {% else %}
+                    <span class="text-navy-900 font-black opacity-20 text-3xl uppercase">{{ sim.brand }}</span>
+                    {% endif %}
+                </div>
+                <div class="p-4 flex-grow flex flex-col">
+                    <h3 class="text-sm font-heading font-bold text-navy-900 mb-2">{{ sim.title }}</h3>
+                    <div class="flex justify-between items-end mt-auto">
+                        <span class="font-bold text-amber-600">₹{{ sim.base_price }}</span>
+                        <a href="/products/{{ sim.sku }}/" class="text-xs font-bold text-navy-800 hover:text-amber-600 uppercase">View</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Inject JSON-LD if available -->
+{% if product.schema_markup %}
+<script type="application/ld+json">
+    {{ product.schema_markup|safe }}
+</script>
+{% endif %}
+{% endblock %}

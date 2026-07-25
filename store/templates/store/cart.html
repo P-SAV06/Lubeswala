@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Shopping Cart - Lubeswala{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <h1 class="text-3xl font-heading font-bold text-navy-900 uppercase tracking-wider border-b-2 border-amber-500 pb-2 mb-8">
+        Your Order Guide (Cart)
+    </h1>
+
+    {% if items %}
+        <div class="bg-white shadow overflow-hidden sm:rounded-md border border-steel-200">
+            <ul class="divide-y divide-steel-200">
+                {% for item in items %}
+                <li>
+                    <div class="px-4 py-4 sm:px-6 flex items-center justify-between">
+                        <div class="flex items-center">
+                            {% if item.product.image %}
+                            <img src="{{ item.product.image.url }}" class="w-16 h-16 object-cover rounded mr-4">
+                            {% else %}
+                            <div class="w-16 h-16 bg-steel-200 rounded flex items-center justify-center mr-4">
+                                <svg class="w-8 h-8 text-steel-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"></path></svg>
+                            </div>
+                            {% endif %}
+                            
+                            <div>
+                                <h3 class="text-lg font-bold text-navy-900">{{ item.product.title }}</h3>
+                                <p class="text-sm text-steel-500">{{ item.product.brand }} | {{ item.product.pack_size }}</p>
+                                <p class="text-sm text-steel-500">Qty: {{ item.quantity }}</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-lg font-bold text-navy-900">₹{{ item.get_cost|floatformat:2 }}</p>
+                        </div>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        
+        <div class="mt-8 flex justify-end">
+            <div class="bg-navy-900 text-white p-6 rounded-lg shadow-lg w-full md:w-1/3">
+                <div class="flex justify-between items-center mb-4 border-b border-steel-500 pb-4">
+                    <span class="text-lg font-bold">Total Estimate</span>
+                    <span class="text-2xl font-bold text-amber-500">₹{{ cart.get_total|floatformat:2 }}</span>
+                </div>
+                <a href="{% url 'checkout_view' %}" class="block w-full bg-amber-500 hover:bg-amber-600 text-navy-900 text-center font-bold py-3 px-4 rounded transition-colors uppercase tracking-wider">
+                    Proceed to Request Quote / Checkout
+                </a>
+            </div>
+        </div>
+    {% else %}
+        <div class="text-center py-20 bg-white rounded-lg shadow border border-steel-200">
+            <svg class="mx-auto h-12 w-12 text-steel-500 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+            <h3 class="text-xl font-medium text-navy-900">Your cart is empty</h3>
+            <p class="mt-1 text-steel-500">Start adding industrial or automotive products.</p>
+            <div class="mt-6">
+                <a href="{% url 'home' %}" class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-amber-600 hover:bg-amber-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-amber-500">
+                    Browse Products
+                </a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="relative bg-navy-900 text-white border-b-4 border-amber-500 industrial-bg py-24">
+    <div class="container mx-auto px-4 relative z-10 text-center">
+        <h1 class="text-4xl md:text-6xl font-heading font-black mb-6 tracking-tight">ENGINEERED FOR PERFORMANCE</h1>
+        <p class="text-xl text-steel-200 mb-10 max-w-2xl mx-auto font-light">Premium automotive and industrial lubricants delivered pan-India. Bulk invoicing available.</p>
+        <div class="flex justify-center space-x-4">
+            <a href="/4-wheeler-oils/" class="bg-amber-600 hover:bg-amber-500 text-white px-8 py-4 font-bold rounded shadow-lg uppercase transition-colors">Shop Auto</a>
+            <a href="/heavy-machinery-oils/" class="bg-transparent border-2 border-steel-500 hover:border-amber-500 text-white px-8 py-4 font-bold rounded shadow-lg uppercase transition-colors">Shop Industrial</a>
+        </div>
+    </div>
+</div>
+
+<!-- Trust Indicators -->
+<div class="bg-steel-200 border-b border-steel-500 py-6">
+    <div class="container mx-auto px-4 grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+        <div class="flex flex-col items-center">
+            <svg class="w-8 h-8 text-navy-800 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            <span class="font-bold text-navy-900 text-sm uppercase">100% Genuine</span>
+        </div>
+        <div class="flex flex-col items-center">
+            <svg class="w-8 h-8 text-navy-800 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+            <span class="font-bold text-navy-900 text-sm uppercase">Fast Delivery</span>
+        </div>
+        <div class="flex flex-col items-center">
+            <svg class="w-8 h-8 text-navy-800 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+            <span class="font-bold text-navy-900 text-sm uppercase">GST Invoicing</span>
+        </div>
+        <div class="flex flex-col items-center">
+            <svg class="w-8 h-8 text-navy-800 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"></path></svg>
+            <span class="font-bold text-navy-900 text-sm uppercase">Fair Pricing</span>
+        </div>
+    </div>
+</div>
+
+<!-- Discounted Products -->
+{% if discounted_products %}
+<div class="container mx-auto px-4 py-16">
+    <div class="flex justify-between items-center mb-8 border-b-2 border-navy-900 pb-2">
+        <h2 class="text-2xl font-heading font-black text-navy-900 uppercase">Flash Deals</h2>
+        <span class="text-amber-600 font-bold uppercase animate-pulse">Ending Soon!</span>
+    </div>
+    
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+        {% for item in discounted_products %}
+        <div class="bg-white border border-steel-200 rounded shadow hover:shadow-lg transition-shadow relative overflow-hidden flex flex-col">
+            <div class="absolute top-0 right-0 bg-amber-600 text-white font-bold px-3 py-1 text-sm rounded-bl z-10">{{ item.discount.discount_percentage }}% OFF</div>
+            <div class="bg-steel-200 h-48 flex items-center justify-center p-4">
+                <div class="w-full h-full bg-navy-800 opacity-10 rounded flex items-center justify-center">
+                    <span class="text-navy-900 font-black opacity-20 text-4xl uppercase">{{ item.product.brand }}</span>
+                </div>
+            </div>
+            <div class="p-6 flex-grow flex flex-col">
+                <div class="text-xs font-bold text-amber-600 uppercase mb-2">{{ item.product.category.name }}</div>
+                <h3 class="text-lg font-heading font-bold text-navy-900 mb-2 leading-tight">{{ item.product.title }}</h3>
+                <div class="flex justify-between items-end mt-auto">
+                    <div>
+                        <div class="text-sm text-steel-500 line-through">₹{{ item.product.base_price }}</div>
+                        <div class="text-xl font-black text-navy-900">₹{{ item.new_price }}</div>
+                    </div>
+                    <a href="/products/{{ item.product.sku }}/" class="bg-navy-800 hover:bg-navy-900 text-white px-4 py-2 text-sm font-bold rounded transition-colors shadow">Know More</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Best Sellers -->
+<div class="container mx-auto px-4 py-16">
+    <div class="flex justify-between items-center mb-8 border-b-2 border-navy-900 pb-2">
+        <h2 class="text-2xl font-heading font-black text-navy-900 uppercase">Trending Lubricants</h2>
+    </div>
+    
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+        {% for product in best_sellers %}
+        <div class="bg-white border border-steel-200 rounded shadow hover:shadow-lg transition-shadow overflow-hidden flex flex-col">
+            <div class="bg-steel-200 h-48 flex items-center justify-center p-4">
+                <div class="w-full h-full bg-navy-800 opacity-10 rounded flex items-center justify-center">
+                    <span class="text-navy-900 font-black opacity-20 text-4xl uppercase">{{ product.brand }}</span>
+                </div>
+            </div>
+            <div class="p-6 flex-grow flex flex-col">
+                <div class="text-xs font-bold text-amber-600 uppercase mb-2">{{ product.category.name }}</div>
+                <h3 class="text-lg font-heading font-bold text-navy-900 mb-2 leading-tight">{{ product.title }}</h3>
+                <div class="flex justify-between items-end mt-auto pt-4 border-t border-steel-200">
+                    <div>
+                        <div class="text-xs text-steel-500 uppercase">Pack Size: {{ product.pack_size }}</div>
+                        <div class="text-xl font-black text-navy-900">₹{{ product.base_price }}</div>
+                    </div>
+                    <a href="/products/{{ product.sku }}/" class="bg-navy-800 hover:bg-navy-900 text-white px-4 py-2 text-sm font-bold rounded transition-colors shadow">Know More</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+{% endblock %}

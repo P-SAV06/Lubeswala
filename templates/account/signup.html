@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block head_title %}{% trans "Sign Up" %}{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-900 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
+  <div class="sm:mx-auto sm:w-full sm:max-w-md">
+    <h2 class="mt-6 text-center text-3xl font-extrabold text-white">
+      Create a new account
+    </h2>
+    <p class="mt-2 text-center text-sm text-gray-400">
+      Already have an account?
+      <a href="{{ login_url }}" class="font-medium text-amber-500 hover:text-amber-400">
+        Sign in here
+      </a>
+    </p>
+  </div>
+
+  <div class="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
+    <div class="bg-gray-800 py-8 px-4 shadow sm:rounded-lg sm:px-10 border border-gray-700">
+      
+      <form class="space-y-6" method="POST" action="{% url 'account_signup' %}">
+        {% csrf_token %}
+        
+        {% if form.errors %}
+          <div class="bg-red-900 border border-red-500 text-red-100 px-4 py-3 rounded relative" role="alert">
+            <span class="block sm:inline">Please correct the errors below.</span>
+            {{ form.non_field_errors }}
+          </div>
+        {% endif %}
+
+        {% for field in form %}
+        <div>
+          <label for="{{ field.id_for_label }}" class="block text-sm font-medium text-gray-300">
+            {{ field.label }}
+          </label>
+          <div class="mt-1">
+            <input id="{{ field.id_for_label }}" name="{{ field.html_name }}" type="{{ field.widget_type }}" {% if field.field.required %}required{% endif %} class="appearance-none block w-full px-3 py-2 border border-gray-600 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-amber-500 focus:border-amber-500 sm:text-sm bg-gray-700 text-white">
+          </div>
+          {% if field.errors %}
+            <p class="mt-2 text-sm text-red-400">{{ field.errors.0 }}</p>
+          {% endif %}
+          {% if field.help_text %}
+            <p class="mt-1 text-xs text-gray-500">{{ field.help_text }}</p>
+          {% endif %}
+        </div>
+        {% endfor %}
+
+        <div>
+          <button type="submit" class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-gray-900 bg-amber-500 hover:bg-amber-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-amber-500 focus:ring-offset-gray-900 transition-colors">
+            {% trans "Sign Up" %}
+          </button>
+        </div>
+      </form>
+      
+    </div>
+  </div>
+</div>
+{% endblock %}

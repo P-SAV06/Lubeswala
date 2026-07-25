@@ -1,0 +1,18 @@
+{% if products %}
+<ul class="divide-y divide-steel-200 text-left">
+    {% for product in products %}
+    <li>
+        <a href="/products/{{ product.sku }}/" class="block px-4 py-3 hover:bg-steel-200 transition-colors flex justify-between items-center">
+            <div>
+                <span class="font-bold text-navy-900 block">{{ product.title }}</span>
+                <span class="text-xs text-steel-500 uppercase">{{ product.brand }} • {{ product.category.name }}</span>
+            </div>
+            <span class="text-amber-600 font-bold">₹{{ product.base_price }}</span>
+        </a>
+    </li>
+    {% endfor %}
+</ul>
+<div class="px-4 py-2 bg-gray-50 border-t border-steel-200 text-right">
+    <a href="#" onclick="this.closest('form').submit(); return false;" class="text-sm font-semibold text-navy-800 hover:text-amber-600">View all results &rarr;</a>
+</div>
+{% endif %}
